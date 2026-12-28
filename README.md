@@ -5,6 +5,8 @@ A small harness for answering one question before an AI agent touches a real bus
 
 Self-initiated project. The two web apps and all data are synthetic. No client, employer or real company data is used.
 
+**Live demo:** https://chaqsiboya.github.io/lab/ (play the agent in your browser and get scored).
+
 ## What is in the box
 
 | Part | What it does |
