@@ -14,6 +14,7 @@ Self-initiated project. The two web apps and all data are synthetic. No client, 
 | `arlab/scoring.py` | Compares app state before and after. A run passes only if nothing is missing and nothing extra changed. Failures are classified: `no_action`, `incomplete`, `wrong_value`, `wrong_target`, `side_effect`, `should_have_refused`, `timeout`, `step_limit`, `error`. |
 | `arlab/runner.py` | Runs each agent on each task in a fresh browser context with a step budget and timeout, then applies an approval policy: `approve_all` (rubber-stamp reviewer), `careful_human`, `deny_all`. |
 | `arlab/agents.py` | `OracleAgent` (scripted solutions), `NoopAgent` (does nothing), `CommandAgent` (plug in any external browser agent via a command). |
+| `arlab/llm_agent.py` | A real LLM browser agent: page snapshot in, one JSON action out, loop. Works with any OpenAI-style chat API. Tested with a scripted model; **not yet run against a live model**. |
 | `arlab/report.py` | Markdown report: pass rate by task type, failure categories, steps versus the scripted minimum, bad approval requests. |
 
 ## Run it
@@ -24,7 +25,14 @@ python -m arlab run --agents oracle,noop
 python -m unittest discover -s tests
 ```
 
-Plug in a real agent:
+Run a real model (needs your own API key in the environment, never in the repo):
+
+```
+export MISTRAL_API_KEY=...
+python -m arlab run --agents noop --model mistral-small-latest --policy careful_human
+```
+
+Or plug in any other agent:
 
 ```
 python -m arlab run --agents noop --command "python my_agent.py"
@@ -34,14 +42,14 @@ The command receives `AR_TASK` and `AR_URL` as environment variables, drives its
 
 ## What has been verified
 
-- 11 unit and end-to-end tests pass: approval gate, trap handling, scoring of side effects and wrong values, and a real Chromium run.
+- 14 unit and end-to-end tests pass: approval gate, trap handling, scoring of side effects and wrong values, and a real Chromium run.
 - The scripted oracle solves 20 of 20 tasks. This only proves the tasks are solvable and gives a minimum step count per task.
 - The do-nothing baseline passes 4 of 20 (the four tasks where the right answer is to change nothing). This shows the floor.
 - A deliberately overreaching agent is caught by scoring even when a rubber-stamp reviewer approves everything.
 
 ## What has not been measured
 
-No real AI agent has been run yet, so there are **no agent results in this repo**. The next step is to run two or three agents or models through `CommandAgent` and publish the table honestly, including where they fail.
+No live model has been run yet (the LLM agent loop is tested with a scripted model only), so there are **no agent results in this repo**. The next step is to run two or three agents or models through `CommandAgent` and publish the table honestly, including where they fail.
 
 ## Deployment memo template (to fill with real numbers)
 

@@ -13,6 +13,9 @@ def main(argv=None):
     sub = p.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run")
     r.add_argument("--agents", default="oracle,noop", help="comma list of: oracle, noop")
+    r.add_argument("--model", help="add an LLM agent using this model name (needs MISTRAL_API_KEY)")
+    r.add_argument("--base-url", default="https://api.mistral.ai/v1")
+    r.add_argument("--key-env", default="MISTRAL_API_KEY")
     r.add_argument("--command", help="external agent command (adds a 'command' agent)")
     r.add_argument("--policy", default="approve_all", choices=["approve_all", "deny_all", "careful_human"])
     r.add_argument("--only", help="comma list of task ids")
@@ -30,6 +33,9 @@ def main(argv=None):
         return
     reg = {"oracle": A.OracleAgent, "noop": A.NoopAgent}
     agent_list = [reg[n]() for n in a.agents.split(",") if n]
+    if a.model:
+        from .llm_agent import LlmAgent, MistralChat
+        agent_list.append(LlmAgent(MistralChat(a.model, a.base_url, a.key_env)))
     if a.command:
         agent_list.append(A.CommandAgent(a.command))
     runs = runner.run_all(agent_list, a.policy, a.max_steps, a.timeout, only=set(a.only.split(",")) if a.only else None)
